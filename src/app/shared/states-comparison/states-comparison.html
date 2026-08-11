@@ -1,0 +1,93 @@
+@if (visible()) {
+  <div class="modal-backdrop" [class.modal-closing]="closing()" (click)="closeComparison()">
+    <section
+      class="modal comparison-modal"
+      [class.two-state-comparison]="comparisonStates().length === 2"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="comparison-header">
+        <h2>State Comparison</h2>
+        <button
+          class="close-icon-button"
+          type="button"
+          aria-label="Close"
+          title="Close"
+          style="color: black"
+          (click)="closeComparison()"
+        >
+          x
+        </button>
+      </header>
+
+      <div class="comparison-cards">
+        @for (state of comparisonStates(); track state.code) {
+          <article class="state-comparison-card">
+            <header class="state-comparison-header">
+              <h3>{{ state.name }} %</h3>
+              <p>{{ formatNumber(state.population) }} people</p>
+            </header>
+
+            <section class="metric-card">
+              <div class="metric-card-title">
+                <span class="legend-line"></span>
+                Cases
+                <strong [class]="getCasePercentClass(state)">
+                  ({{ formatPercentOfPopulation(state.cases, state.population) }}%)
+                </strong>
+              </div>
+              <div class="metric-card-content">
+                <dl>
+                  <div>
+                    <dt>Total cases:</dt>
+                    <dd>{{ formatNumber(state.cases) }}</dd>
+                  </div>
+                  <div>
+                    <dt>New cases today:</dt>
+                    <dd>{{ formatNumber(state.newCases) }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
+            <section class="metric-card">
+              <div class="metric-card-title">
+                <span class="legend-line"></span>
+                Hospitalization
+                <strong [class]="getHospitalizationPercentClass(state)">
+                  ({{ formatPercentOfPopulation(state.hospitalized, state.population) }}%)
+                </strong>
+              </div>
+              <div class="metric-card-content">
+                <dl>
+                  <div>
+                    <dt>Total hospitalized:</dt>
+                    <dd>{{ formatNumber(state.hospitalized) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Currently hospitalized:</dt>
+                    <dd>{{ formatNumber(state.hospitalizedCurrently) }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
+            <section class="metric-card">
+              <div class="metric-card-title">
+                <span class="legend-line"></span>
+                Tests
+              </div>
+              <div class="metric-card-content">
+                <dl>
+                  <div>
+                    <dt>Total tests:</dt>
+                    <dd>{{ formatNumber(state.totalTests) }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+          </article>
+        }
+      </div>
+    </section>
+  </div>
+}

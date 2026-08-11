@@ -1,0 +1,67 @@
+@if (visibleState(); as state) {
+  <div class="modal-backdrop" [class.modal-closing]="closing()" (click)="closeDetails()">
+    <section class="info-modal" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2>{{ state.name }}</h2>
+        <button
+          class="close-button"
+          type="button"
+          aria-label="Close"
+          style="color: black"
+          (click)="closeDetails()"
+        >
+          x
+        </button>
+      </header>
+
+      <div class="detail-list">
+        <section class="detail-section">
+          <div class="detail-section-title"><span aria-hidden="true"></span>Cases</div>
+
+          <div class="detail-section-content">
+            <dl>
+              <div class="detail-row">
+                <dt>Total cases:</dt>
+                <dd>{{ formatNumber(state.cases) }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>New cases today:</dt>
+                <dd>{{ formatNumber(state.newCases) }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="detail-section">
+          <div class="detail-section-title"><span aria-hidden="true"></span>Hospitalization</div>
+
+          <div class="detail-section-content">
+            <dl>
+              <div class="detail-row">
+                <dt>Total hospitalized:</dt>
+                <dd>{{ formatNumber(state.hospitalized) }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Currently hospitalized:</dt>
+                <dd>{{ formatNumber(state.hospitalizedCurrently) }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="detail-section">
+          <div class="detail-section-title"><span aria-hidden="true"></span>Tests</div>
+
+          <div class="detail-section-content">
+            <dl>
+              <div class="detail-row">
+                <dt>Total tests:</dt>
+                <dd>{{ formatNumber(state.totalTests) }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+}

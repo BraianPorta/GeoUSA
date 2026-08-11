@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.layers-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  background: transparent;
+}
+
+.layers-table {
+  --table-cell-padding: 12px 14px;
+  font-size: 0.82rem;
+}
+
+.layers-table th {
+  font-size: 0.76rem;
+}
+
+.layers-table td {
+  color: #285b95;
+  background: rgb(232 243 255 / 24%);
+  font-weight: 620;
+}
+
+.layers-table tbody tr {
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.layers-table tbody tr:hover {
+  background: rgb(255 255 255 / 38%);
+}
+
+.layers-table tbody tr.active-row {
+  background: rgb(47 124 255 / 10%);
+}
+
+.layers-table input[type='checkbox'] {
+  --checkbox-accent: var(--color-action);
+}
+
+.layers-footer {
+  border-top: 1px solid rgb(92 111 132 / 14%);
+  padding: 12px 14px;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+}

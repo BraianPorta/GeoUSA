@@ -1,0 +1,7 @@
+<input
+  type="search"
+  placeholder="Search"
+  [value]="searchTerm"
+  (focus)="searchFocused.emit()"
+  (input)="onSearchInput($any($event.target).value)"
+/>

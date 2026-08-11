@@ -1,0 +1,29 @@
+<div
+  class="comparison-error-positioner"
+  [class.above]="position.above"
+  [style.left.px]="position.left"
+  [style.top.px]="position.top"
+>
+  <aside
+    class="compare-error-bubble"
+    role="alert"
+    aria-live="polite"
+  >
+    <span class="error-accent" aria-hidden="true"></span>
+    <span class="error-icon" aria-hidden="true">!</span>
+
+    <div class="error-copy">
+      <strong>Error</strong>
+      <p>Select at least two states to compare.</p>
+    </div>
+
+    <button
+      class="close-error-button"
+      type="button"
+      aria-label="Close error"
+      (click)="close()"
+    >
+      ×
+    </button>
+  </aside>
+</div>

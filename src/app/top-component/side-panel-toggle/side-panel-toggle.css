@@ -1,0 +1,49 @@
+:host {
+  display: contents;
+}
+
+.side-panel-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: rgb(255 255 255 / 18%);
+  color: #1f2d3b;
+  cursor: pointer;
+}
+
+.side-panel-toggle:hover,
+.side-panel-toggle.active {
+  background: rgb(255 255 255 / 42%);
+}
+
+.side-panel-toggle span,
+.side-panel-toggle span::before,
+.side-panel-toggle span::after {
+  display: block;
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.side-panel-toggle span {
+  position: relative;
+}
+
+.side-panel-toggle span::before,
+.side-panel-toggle span::after {
+  position: absolute;
+  left: 0;
+  content: '';
+}
+
+.side-panel-toggle span::before {
+  top: -6px;
+}
+
+.side-panel-toggle span::after {
+  top: 6px;
+}

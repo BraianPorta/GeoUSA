@@ -1,0 +1,21 @@
+<div class="search-box">
+  <div class="search-control">
+    <app-side-panel-toggle [active]="sidePanelOpen" (toggled)="sidePanelToggle.emit()" />
+    <app-search
+      [searchTerm]="searchTerm()"
+      (searchFocused)="openSearch()"
+      (searchInput)="onSearchInput($event)"
+    />
+  </div>
+
+  @if (searchOpen() && searchResults().length) {
+    <div class="search-results">
+      @for (state of searchResults(); track state.code) {
+        <button type="button" (mousedown)="selectFromSearch(state)">
+          <span>{{ state.name }}</span>
+          <small>{{ state.code }}</small>
+        </button>
+      }
+    </div>
+  }
+</div>

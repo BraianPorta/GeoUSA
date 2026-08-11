@@ -1,0 +1,23 @@
+<section class="map-layout">
+  <div class="map-panel" (dragover)="onMapDragOver($event)" (dragleave)="onMapDragLeave($event)"
+    (drop)="onMapDrop($event)">
+    <div #mapContainer class="map" aria-label="COVID case map by US state">
+      @if (tooltip().visible && tooltip().state; as tooltipState) {
+      <div class="map-tooltip" [style.left.px]="tooltip().x" [style.top.px]="tooltip().y">
+        <strong>{{ tooltipState.name }}</strong>
+      </div>
+      }
+    </div>
+
+    @if (activeTool() === 'insert-geojson' && geoJsonDropAvailable()) {
+    <div class="geojson-drop-card" [class.drag-active]="dragGeoJsonActive()" style="color: black">
+      Drag a GeoJSON file onto the map
+    </div>
+    }
+
+    <app-tools class="map-tools" [activeTool]="activeTool()" [polygonToolsVisible]="polygonToolsVisible()"
+      (activeToolChange)="setActiveTool($event)" (polygonDeleted)="setActiveTool(null)"
+      (statesComparisonOpened)="statesComparisonOpened.emit()"
+      (comparisonErrorRequested)="comparisonErrorRequested.emit($event)" />
+  </div>
+</section>

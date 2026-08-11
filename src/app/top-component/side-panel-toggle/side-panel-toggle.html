@@ -1,0 +1,10 @@
+<button
+  class="side-panel-toggle"
+  type="button"
+  title="Show or hide side panel"
+  aria-label="Show or hide side panel"
+  [class.active]="active"
+  (click)="toggled.emit()"
+>
+  <span aria-hidden="true"></span>
+</button>

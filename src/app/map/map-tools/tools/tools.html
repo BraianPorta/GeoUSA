@@ -1,0 +1,13 @@
+<app-commons-tools
+  class="common-tools"
+  [activeTool]="activeTool"
+  (toolChange)="activeToolChange.emit($event)"
+/>
+
+<app-selected-polygon-tools
+  class="selected-polygon-tools"
+  [class.visible]="selectedPolygonToolsVisible"
+  (polygonDeleted)="polygonDeleted.emit()"
+  (statesComparisonOpened)="statesComparisonOpened.emit()"
+  (comparisonErrorRequested)="comparisonErrorRequested.emit($event)"
+/>

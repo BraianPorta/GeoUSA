@@ -1,0 +1,49 @@
+<aside class="side-panel">
+  <nav class="panel-tabs" aria-label="Panel views">
+    @for (tab of panelTabs; track tab.view) {
+      <button
+        class="panel-tab"
+        type="button"
+        role="tab"
+        [class.active]="panelView() === tab.view"
+        [attr.aria-selected]="panelView() === tab.view"
+        (click)="setPanelView(tab.view)"
+      >
+        <i [class]="tab.icon" aria-hidden="true"></i>
+        <span>{{ tab.label }}</span>
+      </button>
+    }
+  </nav>
+
+  <div class="panel-view-window">
+    <div
+      class="panel-view-track"
+      [style.transform]="panelTrackTransform()"
+    >
+      <section
+        class="panel-view-slide"
+        aria-label="States table"
+      >
+        <app-states
+          (stateInformationOpened)="openStateInformation($event)"
+          (statesComparisonOpened)="openStatesComparison()"
+          (comparisonErrorRequested)="comparisonErrorRequested.emit($event)"
+        />
+      </section>
+
+      <section
+        class="panel-view-slide"
+        aria-label="Geometry area"
+      >
+        <app-area />
+      </section>
+
+      <section
+        class="panel-view-slide"
+        aria-label="Map layers"
+      >
+        <app-layers />
+      </section>
+    </div>
+  </div>
+</aside>

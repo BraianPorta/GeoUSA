@@ -1,0 +1,55 @@
+﻿<div #stateList class="state-list">
+  <table class="state-table">
+    <thead #tableHead>
+      <tr>
+        <th>Select</th>
+        <th>State</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody #tableBody>
+      @for (state of paginatedStates; track state.code) {
+        <tr [class.active-row]="activeCode === state.code" (click)="toggleStateSelection(state)">
+          <td>
+            <input
+              type="checkbox"
+              [checked]="isChecked(state.code)"
+              (click)="$event.stopPropagation()"
+              (change)="onChecked(state.code, $any($event.target).checked)"
+              [attr.aria-label]="'Select ' + state.name"
+            />
+          </td>
+          <td>{{ state.name }}</td>
+          <td>
+            <button
+              class="icon-button"
+              type="button"
+              title="View details"
+              (click)="$event.stopPropagation(); detailState.emit(state)"
+            >
+              <span class="eye-icon" aria-hidden="true"></span>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <footer #paginator class="paginator">
+    <span class="range-label">
+      Showing {{ firstVisibleItem }} to {{ lastVisibleItem }} of {{ states.length }} entries
+    </span>
+
+    <div class="page-controls">
+      <button type="button" (click)="firstPage()" [disabled]="pageIndex === 0">&lt;&lt;</button>
+      <button type="button" (click)="previousPage()" [disabled]="pageIndex === 0">&lt;</button>
+      <span class="page-number">{{ pageIndex + 1 }}</span>
+      <button type="button" (click)="nextPage()" [disabled]="pageIndex >= totalPages - 1">
+        &gt;
+      </button>
+      <button type="button" (click)="lastPage()" [disabled]="pageIndex >= totalPages - 1">
+        &gt;&gt;
+      </button>
+    </div>
+  </footer>
+</div>

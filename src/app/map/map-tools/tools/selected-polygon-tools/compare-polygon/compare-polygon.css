@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.compare-tool {
+  position: relative;
+}
+
+.compare-error-anchor,
+.compare-tool {
+  position: relative;
+  overflow: visible;
+  z-index: 20;
+}

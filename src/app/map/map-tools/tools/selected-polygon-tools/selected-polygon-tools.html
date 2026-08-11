@@ -1,0 +1,13 @@
+<div
+  class="selected-polygon-tool-list"
+  aria-label="Selected polygon tools"
+>
+  <app-compare-polygon
+    (statesComparisonOpened)="statesComparisonOpened.emit()"
+    (comparisonErrorRequested)="comparisonErrorRequested.emit($event)"
+  />
+
+  <app-delete-polygon
+    (deleted)="polygonDeleted.emit()"
+  />
+</div>

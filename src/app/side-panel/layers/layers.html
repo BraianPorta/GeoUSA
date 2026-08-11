@@ -1,0 +1,33 @@
+<section class="layers-panel">
+  <table class="layers-table">
+    <thead>
+      <tr>
+        <th>Select</th>
+        <th>Layer</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (layer of layerRows(); track layer.id) {
+        <tr
+          class="layer-row"
+          [class.active-row]="layerVisibility()[layer.id]"
+          (click)="toggleLayerSelection(layer.id)"
+        >
+          <td>
+            <input
+              type="checkbox"
+              [checked]="layerVisibility()[layer.id]"
+              (click)="$event.stopPropagation()"
+              (change)="toggleLayer(layer.id, $any($event.target).checked)"
+            />
+          </td>
+          <td>{{ layer.label }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <footer class="layers-footer">
+    Showing 1 to {{ layerRows().length }} of {{ layerRows().length }} entries
+  </footer>
+</section>

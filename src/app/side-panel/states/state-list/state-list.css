@@ -1,0 +1,132 @@
+﻿:host {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+
+.state-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.state-table {
+  flex: 0 0 auto;
+  --table-cell-padding: 10px 12px;
+  font-size: 0.86rem;
+}
+
+.state-table th {
+  font-size: 0.78rem;
+}
+
+.state-table th:last-child,
+.state-table td:last-child {
+  width: 78px;
+  text-align: center;
+}
+
+.state-table tbody tr {
+  cursor: pointer;
+  background: transparent;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.state-table tbody tr:hover {
+  background: rgb(255 255 255 / 46%);
+}
+
+.state-table tbody tr.active-row {
+  background: rgb(47 124 255 / 11%);
+}
+
+input[type='checkbox'] {
+  --checkbox-accent: var(--color-action);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #2f7cff, #24a772);
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgb(47 124 255 / 18%);
+}
+
+.icon-button:hover {
+  background: linear-gradient(145deg, #246ce0, #1f9365);
+}
+
+.eye-icon {
+  position: relative;
+  width: 15px;
+  height: 10px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+}
+
+.eye-icon::after {
+  content: '';
+  position: absolute;
+  inset: 2px 4px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.paginator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  border-top: 1px solid rgb(92 111 132 / 14%);
+  padding: 10px 8px;
+  background: rgb(255 255 255 / 28%);
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.range-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8b95a5;
+  cursor: pointer;
+}
+
+.page-controls button:disabled {
+  color: #c4cad4;
+  cursor: default;
+}
+
+.page-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(47 124 255 / 12%);
+  color: var(--color-action);
+  font-weight: 800;
+}

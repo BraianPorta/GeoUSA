@@ -1,0 +1,34 @@
+<div class="tool-list" aria-label="Common tools">
+  <app-draw-polygon
+    [active]="activeTool === 'draw-polygon'"
+    (toggled)="setTool('draw-polygon', $event)"
+  />
+  <app-edit-vertices
+    [active]="activeTool === 'edit-polygon-vertices'"
+    (toggled)="setTool('edit-polygon-vertices', $event)"
+  />
+  <app-transform-polygon
+    [active]="activeTool === 'transform-polygon'"
+    (toggled)="setTool('transform-polygon', $event)"
+  />
+  <app-polygon-cut-by-line
+    [active]="activeTool === 'polygon-cut-by-line'"
+    (toggled)="setTool('polygon-cut-by-line', $event)"
+  />
+  <app-polygon-cut-by-polygon
+    [active]="activeTool === 'polygon-cut-by-polygon'"
+    (toggled)="setTool('polygon-cut-by-polygon', $event)"
+  />
+  <app-polygon-joined-by-polygon
+    [active]="activeTool === 'polygon-joined-by-polygon'"
+    (toggled)="setTool('polygon-joined-by-polygon', $event)"
+  />
+  <app-holed-joined-by-polygon
+    [active]="activeTool === 'holed-joined-by-polygon'"
+    (toggled)="setTool('holed-joined-by-polygon', $event)"
+  />
+  <app-insert-geojson
+    [active]="activeTool === 'insert-geojson'"
+    (toggled)="setTool('insert-geojson', $event)"
+  />
+</div>

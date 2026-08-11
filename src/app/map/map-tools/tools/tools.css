@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.common-tools {
+  display: block;
+}
+
+.selected-polygon-tools {
+  position: absolute;
+  left: 0;
+  bottom: 52px;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 160ms ease;
+}
+
+.selected-polygon-tools.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}

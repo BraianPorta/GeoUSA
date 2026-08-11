@@ -1,0 +1,43 @@
+<main
+  class="app-shell"
+  [class.panel-collapsed]="!sidePanelOpen()"
+>
+  <section class="panel-shell">
+    <app-side-panel
+      (stateInformationOpened)="openStateInformation($event)"
+      (statesComparisonOpened)="openStatesComparison()"
+      (comparisonErrorRequested)="showComparisonErrorNear($event)"
+    />
+  </section>
+
+  <section class="map-area">
+    <app-top-component
+      [sidePanelOpen]="sidePanelOpen()"
+      (sidePanelToggle)="toggleSidePanel()"
+    />
+
+    <app-credits />
+
+    <app-map
+      (statesComparisonOpened)="openStatesComparison()"
+      (comparisonErrorRequested)="showComparisonErrorNear($event)"
+    />
+  </section>
+
+  @if (comparisonErrorPosition(); as position) {
+    <app-comparison-error
+      [position]="position"
+      (closed)="closeComparisonError()"
+    />
+  }
+
+  <app-states-comparison
+    [open]="statesComparisonOpen()"
+    (closed)="closeStatesComparison()"
+  />
+
+  <app-state-information
+    [state]="stateInformation()"
+    (closed)="closeStateInformation()"
+  />
+</main>

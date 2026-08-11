@@ -1,0 +1,9 @@
+﻿:host {
+  display: block;
+}
+
+.tool-list {
+  position: relative;
+  --toolbar-surface: linear-gradient(145deg, rgb(255 255 255 / 72%), rgb(238 246 250 / 48%));
+  --toolbar-shadow: 0 18px 42px rgb(15 28 43 / 16%);
+}

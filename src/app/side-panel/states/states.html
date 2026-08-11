@@ -1,0 +1,18 @@
+<div class="states-scroll">
+  <app-state-list
+    [states]="tableStates()"
+    [activeCode]="selectedState()?.code"
+    [selectedCodes]="selectedCodes()"
+    (activateState)="activateState($event)"
+    (detailState)="showDetails($event)"
+    (selectionChange)="onSelectionChange($event)"
+  />
+</div>
+
+<button
+  class="compare-button"
+  type="button"
+  (click)="compareSelected($event)"
+>
+  Compare
+</button>

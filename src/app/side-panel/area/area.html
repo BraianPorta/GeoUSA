@@ -1,0 +1,9 @@
+<section class="panel-card">
+  <h2>Polygon Area:</h2>
+
+  @if (selectedGeometryAreaSqM(); as area) {
+    <p>{{ formatNumber(area) }} m<sup>2</sup></p>
+  } @else {
+    <p class="empty-panel-text">Select a drawn geometry.</p>
+  }
+</section>
