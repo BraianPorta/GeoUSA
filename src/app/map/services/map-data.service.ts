@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { inject, Injectable } from '@angular/core';
 
 import Feature from 'ol/Feature';
 import GeoJSON from 'ol/format/GeoJSON';
@@ -43,25 +44,30 @@ export type InitialMapData = {
   lineFeatures: Feature<Geometry>[];
 };
 
-const STATE_GEOJSON_URL = '/data/us-states.geojson';
-const LINESTRING_GEOJSON_URL = '/data/linestring.geojson';
-const POPULATION_URL = '/data/us-states-population.json';
+const STATE_GEOJSON_PATH = 'data/us-states.geojson';
+const LINESTRING_GEOJSON_PATH = 'data/linestring.geojson';
+const POPULATION_PATH = 'data/us-states-population.json';
 const COVID_TRACKING_URL = 'https://api.covidtracking.com/v1/states/current.json';
 
 @Injectable({ providedIn: 'root' })
 export class MapDataService {
+  private readonly document = inject(DOCUMENT);
   private readonly geoJsonFormat = new GeoJSON();
 
   async loadInitialData(): Promise<InitialMapData> {
     const [statesGeoJson, populationRows, covidRows] = await Promise.all([
-      this.fetchJson<GeoJsonFeatureCollection>(STATE_GEOJSON_URL),
-      this.fetchJson<PopulationRow[]>(POPULATION_URL),
-      this.fetchJson<CovidRow[]>(COVID_TRACKING_URL),
+      this.fetchJson<GeoJsonFeatureCollection>(this.assetUrl(STATE_GEOJSON_PATH)),
+      this.fetchJson<PopulationRow[]>(this.assetUrl(POPULATION_PATH)),
+      this.fetchOptionalJson<CovidRow[]>(COVID_TRACKING_URL),
     ]);
     const linesGeoJson =
-      await this.fetchOptionalJson<GeoJsonFeatureCollection>(LINESTRING_GEOJSON_URL);
+      await this.fetchOptionalJson<GeoJsonFeatureCollection>(
+        this.assetUrl(LINESTRING_GEOJSON_PATH),
+      );
     const populationByName = this.createPopulationIndex(populationRows);
-    const covidByCode = new globalThis.Map(covidRows.map((row) => [row.state.toUpperCase(), row]));
+    const covidByCode = new globalThis.Map(
+      (covidRows ?? []).map((row) => [row.state.toUpperCase(), row]),
+    );
     const stateFeatures = this.geoJsonFormat.readFeatures(statesGeoJson, {
       featureProjection: 'EPSG:3857',
     }) as Feature<Geometry>[];
@@ -96,7 +102,13 @@ export class MapDataService {
   }
 
   private async fetchOptionalJson<T>(url: string): Promise<T | null> {
-    const response = await fetch(url);
+    let response: Response;
+
+    try {
+      response = await fetch(url);
+    } catch {
+      return null;
+    }
 
     if (response.status === 404) {
       return null;
@@ -107,6 +119,10 @@ export class MapDataService {
     }
 
     return (await response.json()) as T;
+  }
+
+  private assetUrl(path: string): string {
+    return new URL(path, this.document.baseURI).toString();
   }
 
   private createPopulationIndex(rows: PopulationRow[]): globalThis.Map<string, number> {
