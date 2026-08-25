@@ -41,11 +41,9 @@ type CovidRow = {
 export type InitialMapData = {
   stateFeatures: Feature<Geometry>[];
   stateSummaries: StateSummary[];
-  lineFeatures: Feature<Geometry>[];
 };
 
 const STATE_GEOJSON_PATH = 'data/us-states.geojson';
-const LINESTRING_GEOJSON_PATH = 'data/linestring.geojson';
 const POPULATION_PATH = 'data/us-states-population.json';
 const COVID_TRACKING_URL = 'https://api.covidtracking.com/v1/states/current.json';
 
@@ -60,10 +58,6 @@ export class MapDataService {
       this.fetchJson<PopulationRow[]>(this.assetUrl(POPULATION_PATH)),
       this.fetchOptionalJson<CovidRow[]>(COVID_TRACKING_URL),
     ]);
-    const linesGeoJson =
-      await this.fetchOptionalJson<GeoJsonFeatureCollection>(
-        this.assetUrl(LINESTRING_GEOJSON_PATH),
-      );
     const populationByName = this.createPopulationIndex(populationRows);
     const covidByCode = new globalThis.Map(
       (covidRows ?? []).map((row) => [row.state.toUpperCase(), row]),
@@ -78,16 +72,10 @@ export class MapDataService {
         return summary;
       })
       .sort((first, second) => first.name.localeCompare(second.name));
-    const lineFeatures = linesGeoJson
-      ? (this.geoJsonFormat.readFeatures(linesGeoJson, {
-          featureProjection: 'EPSG:3857',
-        }) as Feature<Geometry>[])
-      : [];
 
     return {
       stateFeatures,
       stateSummaries,
-      lineFeatures,
     };
   }
 

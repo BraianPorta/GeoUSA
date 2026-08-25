@@ -121,9 +121,6 @@ export class AppMap implements AfterViewInit, OnDestroy {
   private readonly statesSource = new VectorSource<Feature<Geometry>>({
     wrapX: false,
   });
-  private readonly linesSource = new VectorSource<Feature<Geometry>>({
-    wrapX: false,
-  });
   private readonly drawSource = new VectorSource<Feature<Geometry>>({
     wrapX: false,
   });
@@ -135,13 +132,6 @@ export class AppMap implements AfterViewInit, OnDestroy {
   });
   private readonly geoJsonFormat = new GeoJSON();
   private readonly stateStyleCache = new Map<string, Style>();
-  private readonly lineStyle = new Style({
-    stroke: new Stroke({
-      color: '#264653',
-      width: 3,
-      lineDash: [8, 7],
-    }),
-  });
   private readonly stateStroke = new Stroke({
     color: '#ffffff',
     width: 1,
@@ -183,7 +173,6 @@ export class AppMap implements AfterViewInit, OnDestroy {
   private map?: OlMap;
   private statesLayer?: VectorLayer<VectorSource<Feature<Geometry>>>;
   private drawLayer?: VectorLayer<VectorSource<Feature<Geometry>>>;
-  private linesLayer?: VectorLayer<VectorSource<Feature<Geometry>>>;
   private hideTooltipHandler?: () => void;
 
   constructor() {
@@ -264,17 +253,11 @@ export class AppMap implements AfterViewInit, OnDestroy {
       style: (feature) => this.getStateStyle(feature as Feature<Geometry>),
     });
 
-    const linesLayer = new VectorLayer({
-      source: this.linesSource,
-      style: this.lineStyle,
-    });
-
     const drawLayer = new VectorLayer({
       source: this.drawSource,
       style: (feature) => this.getDrawnPolygonStyle(feature as Feature<Geometry>),
     });
     this.statesLayer = statesLayer;
-    this.linesLayer = linesLayer;
     this.drawLayer = drawLayer;
 
     const cutLineLayer = new VectorLayer({
@@ -297,7 +280,6 @@ export class AppMap implements AfterViewInit, OnDestroy {
           }),
         }),
         statesLayer,
-        linesLayer,
         drawLayer,
         cutLineLayer,
         operationPolygonLayer,
@@ -397,17 +379,10 @@ export class AppMap implements AfterViewInit, OnDestroy {
 
   private async loadData(): Promise<void> {
     try {
-      const { stateFeatures, stateSummaries, lineFeatures } = await this.mapData.loadInitialData();
+      const { stateFeatures, stateSummaries } = await this.mapData.loadInitialData();
 
       this.statesSource.clear();
       this.statesSource.addFeatures(stateFeatures);
-
-      this.linesSource.clear();
-
-      if (lineFeatures.length) {
-        this.linesSource.addFeatures(lineFeatures);
-        this.mapLayers.registerLayer({ id: 'lines', label: 'Line String Layer' });
-      }
 
       const view = this.map?.getView();
 
@@ -475,7 +450,6 @@ export class AppMap implements AfterViewInit, OnDestroy {
 
     this.statesLayer?.setVisible(visibility['states']);
     this.drawLayer?.setVisible(visibility['draw']);
-    this.linesLayer?.setVisible(!!visibility['lines']);
     this.toolContext.applyImportedLayerVisibility(visibility);
   }
 

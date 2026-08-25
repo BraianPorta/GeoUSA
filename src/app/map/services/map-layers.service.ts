@@ -14,7 +14,6 @@ export class MapLayersService {
   readonly layerVisibility = signal<MapLayerVisibility>({
     states: true,
     draw: true,
-    lines: true,
   });
 
   readonly layerRows = signal<MapLayerRow[]>([
