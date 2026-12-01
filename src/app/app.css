@@ -1,6 +1,6 @@
 .app-shell {
   --side-panel-width: clamp(300px, 30vw, 460px);
-  --floating-left: calc(var(--side-panel-width) + 14px);
+  --floating-offset: var(--side-panel-width);
   --panel-motion: 520ms cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   height: 100dvh;
@@ -10,7 +10,7 @@
 }
 
 .app-shell.panel-collapsed {
-  --floating-left: 14px;
+  --floating-offset: 0px;
 }
 
 .panel-shell {
@@ -63,12 +63,10 @@
 }
 
 app-top-component {
-  left: var(--floating-left);
-  width: min(340px, calc(100% - var(--floating-left) - 16px));
-  transform: none;
-  transition:
-    left var(--panel-motion),
-    width var(--panel-motion);
+  left: 14px;
+  width: 340px;
+  transform: translateX(var(--floating-offset));
+  transition: transform var(--panel-motion);
 }
 
 app-credits {
@@ -89,11 +87,13 @@ app-map {
     display: none;
   }
 
-  app-top-component {
-    width: 340px;
-  }
-
   .map-area {
     height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell {
+    --panel-motion: 0ms;
   }
 }

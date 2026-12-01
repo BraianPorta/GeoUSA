@@ -14,8 +14,6 @@
   background:
     linear-gradient(180deg, rgb(255 255 255 / 10%), rgb(236 246 250 / 20%)), rgb(245 249 252 / 16%);
   box-shadow: inset -1px 0 0 rgb(255 255 255 / 42%);
-  -webkit-backdrop-filter: blur(34px) saturate(1.35);
-  backdrop-filter: blur(34px) saturate(1.35);
 }
 
 .panel-tabs {
@@ -43,10 +41,6 @@
   font-size: 0.75rem;
   font-weight: 720;
   cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    background 160ms ease,
-    color 160ms ease;
 }
 
 .panel-tab:hover,
@@ -115,5 +109,12 @@
   .panel-tab {
     min-height: 34px;
     font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-view-track,
+  .panel-view-slide {
+    transition: none;
   }
 }

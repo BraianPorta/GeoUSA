@@ -2,8 +2,8 @@
   class="app-shell"
   [class.panel-collapsed]="!sidePanelOpen()"
 >
-  <section class="panel-shell">
-    @defer (when sidePanelOpen(); prefetch on idle) {
+  <section id="side-panel" class="panel-shell" [attr.inert]="sidePanelOpen() ? null : ''">
+    @defer (on idle; when sidePanelOpen()) {
       <app-side-panel
         (stateInformationOpened)="openStateInformation($event)"
         (statesComparisonOpened)="openStatesComparison()"

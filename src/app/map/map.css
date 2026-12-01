@@ -52,10 +52,11 @@
 
 .map-tools {
   position: absolute;
-  left: var(--floating-left, 12px);
+  left: 14px;
   bottom: 12px;
   z-index: 5;
-  transition: left var(--panel-motion, 360ms cubic-bezier(0.2, 0.8, 0.2, 1));
+  transform: translateX(var(--floating-offset));
+  transition: transform var(--panel-motion);
 }
 
 .map-tooltip {
@@ -93,7 +94,6 @@
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 :host ::ng-deep .ol-control {

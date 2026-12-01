@@ -3,6 +3,8 @@
   type="button"
   title="Show or hide side panel"
   aria-label="Show or hide side panel"
+  aria-controls="side-panel"
+  [attr.aria-expanded]="active"
   [class.active]="active"
   (click)="toggled.emit()"
 >
