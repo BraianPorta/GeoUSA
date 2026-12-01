@@ -88,6 +88,14 @@
   backdrop-filter: blur(22px) saturate(1.25);
 }
 
+:host ::ng-deep .ol-viewport,
+:host ::ng-deep .ol-viewport * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 :host ::ng-deep .ol-control {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-control);

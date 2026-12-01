@@ -3,7 +3,7 @@
   [class.panel-collapsed]="!sidePanelOpen()"
 >
   <section class="panel-shell">
-    @defer (when sidePanelOpen()) {
+    @defer (when sidePanelOpen(); prefetch on idle) {
       <app-side-panel
         (stateInformationOpened)="openStateInformation($event)"
         (statesComparisonOpened)="openStatesComparison()"
