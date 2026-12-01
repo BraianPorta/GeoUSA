@@ -10,7 +10,7 @@ import OlMap from 'ol/Map';
 import GeoJSON from 'ol/format/GeoJSON';
 import Geometry from 'ol/geom/Geometry';
 import Polygon from 'ol/geom/Polygon';
-import { createEmpty, extend, getCenter, isEmpty } from 'ol/extent';
+import { createEmpty, extend, getCenter, intersects as extentsIntersect, isEmpty } from 'ol/extent';
 import VectorLayer from 'ol/layer/Vector';
 import { getArea } from 'ol/sphere';
 import VectorSource from 'ol/source/Vector';
@@ -192,6 +192,7 @@ export class MapToolContextService {
   }
 
   findPolygonToOperate(cutter: Polygon): Feature<Geometry> | null {
+    const cutterExtent = cutter.getExtent();
     const cutterFeature = this.toTurfPolygonFeature(new Feature<Geometry>(cutter));
 
     if (!cutterFeature) {
@@ -199,26 +200,34 @@ export class MapToolContextService {
     }
 
     const selectedFeature = this.selectedPolygonFeature;
-    const selectedTurfFeature = selectedFeature ? this.toTurfPolygonFeature(selectedFeature) : null;
+    const selectedGeometry = selectedFeature?.getGeometry();
 
     if (
       selectedFeature &&
-      selectedTurfFeature &&
-      booleanIntersects(selectedTurfFeature, cutterFeature)
+      selectedGeometry &&
+      extentsIntersect(cutterExtent, selectedGeometry.getExtent())
     ) {
-      return selectedFeature;
+      const selectedTurfFeature = this.toTurfPolygonFeature(selectedFeature);
+
+      if (selectedTurfFeature && booleanIntersects(selectedTurfFeature, cutterFeature)) {
+        return selectedFeature;
+      }
     }
 
     return (
       this.drawSource?.getFeatures().find((feature) => {
         const geometry = feature.getGeometry();
-        const turfFeature = this.toTurfPolygonFeature(feature);
 
-        return (
-          this.isPolygonalGeometry(geometry) &&
-          !!turfFeature &&
-          booleanIntersects(turfFeature, cutterFeature)
-        );
+        if (
+          !this.isPolygonalGeometry(geometry) ||
+          !geometry ||
+          !extentsIntersect(cutterExtent, geometry.getExtent())
+        ) {
+          return false;
+        }
+
+        const turfFeature = this.toTurfPolygonFeature(feature);
+        return !!turfFeature && booleanIntersects(turfFeature, cutterFeature);
       }) ?? null
     );
   }
@@ -264,36 +273,33 @@ export class MapToolContextService {
       return [];
     }
 
+    const polygonExtent = polygon.getExtent();
+    const polygonGeoJson = geoJsonFormat.writeGeometryObject(polygon, {
+      dataProjection: 'EPSG:3857',
+      featureProjection: 'EPSG:3857',
+    });
+
     return statesSource
       .getFeatures()
       .filter((feature) => {
         const geometry = feature.getGeometry();
-        return !!geometry && this.geometriesIntersect(polygon, geometry);
+
+        if (!geometry || !extentsIntersect(polygonExtent, geometry.getExtent())) {
+          return false;
+        }
+
+        const stateGeoJson = geoJsonFormat.writeGeometryObject(geometry, {
+          dataProjection: 'EPSG:3857',
+          featureProjection: 'EPSG:3857',
+        });
+
+        return booleanIntersects(polygonGeoJson, stateGeoJson);
       })
       .map((feature) => {
         const summary = feature.get('stateSummary') as StateSummary | undefined;
         return summary?.code;
       })
       .filter((code): code is string => !!code);
-  }
-
-  private geometriesIntersect(first: Geometry, second: Geometry): boolean {
-    const geoJsonFormat = this.geoJsonFormat;
-
-    if (!geoJsonFormat) {
-      return false;
-    }
-
-    const firstGeoJson = geoJsonFormat.writeGeometryObject(first, {
-      dataProjection: 'EPSG:3857',
-      featureProjection: 'EPSG:3857',
-    });
-    const secondGeoJson = geoJsonFormat.writeGeometryObject(second, {
-      dataProjection: 'EPSG:3857',
-      featureProjection: 'EPSG:3857',
-    });
-
-    return booleanIntersects(firstGeoJson, secondGeoJson);
   }
 
   private replaceSelectedCodes(codes: string[]): void {

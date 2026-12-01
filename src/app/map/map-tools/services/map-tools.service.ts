@@ -13,6 +13,7 @@ import { TransformPolygonToolService } from './transform-polygon-tool.service';
 export type MapTool = {
   enable(): void;
   disable(): void;
+  cancelDrawing?(): boolean;
 };
 
 @Injectable()
@@ -25,6 +26,7 @@ export class MapToolsService {
   private readonly polygonCutByPolygon = inject(PolygonCutByPolygonToolService);
   private readonly polygonJoinedByPolygon = inject(PolygonJoinedByPolygonToolService);
   private readonly holedJoinedByPolygon = inject(HoledJoinedByPolygonToolService);
+  private activeTool: MapTool | null = null;
 
   activate(tool: CommonToolId | null, previousTool: CommonToolId | null): void {
     this.disableAll();
@@ -33,10 +35,17 @@ export class MapToolsService {
       this.context.selectDrawnPolygon(null);
     }
 
-    this.getTool(tool)?.enable();
+    this.activeTool = this.getTool(tool);
+    this.activeTool?.enable();
+  }
+
+  cancelActiveDrawing(): boolean {
+    return this.activeTool?.cancelDrawing?.() ?? false;
   }
 
   disableAll(): void {
+    this.activeTool = null;
+
     for (const tool of this.tools) {
       tool.disable();
     }

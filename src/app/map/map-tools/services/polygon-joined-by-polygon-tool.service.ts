@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import union from '@turf/union';
 import type {
   FeatureCollection as TurfFeatureCollection,
   MultiPolygon as TurfMultiPolygon,
@@ -17,6 +16,7 @@ import type { MapTool } from './map-tools.service';
 export class PolygonJoinedByPolygonToolService implements MapTool {
   private readonly context = inject(MapToolContextService);
   private interaction?: Draw;
+  private drawing = false;
 
   enable(): void {
     const map = this.context.map;
@@ -32,20 +32,34 @@ export class PolygonJoinedByPolygonToolService implements MapTool {
     });
 
     this.interaction.on('drawstart', () => {
+      this.drawing = true;
       operationPolygonSource.clear();
     });
 
     this.interaction.on('drawend', (event) => {
+      this.drawing = false;
       const geometry = event.feature.getGeometry();
 
       if (geometry instanceof Polygon) {
-        this.joinDrawnPolygon(geometry);
+        void this.joinDrawnPolygon(geometry).catch((error: unknown) => {
+          console.error('Could not join the polygons.', error);
+        });
       }
 
       queueMicrotask(() => operationPolygonSource.clear());
     });
 
     map.addInteraction(this.interaction);
+  }
+
+  cancelDrawing(): boolean {
+    if (!this.drawing || !this.interaction) {
+      return false;
+    }
+
+    this.interaction.abortDrawing();
+    this.drawing = false;
+    return true;
   }
 
   disable(): void {
@@ -57,10 +71,11 @@ export class PolygonJoinedByPolygonToolService implements MapTool {
     }
 
     this.interaction = undefined;
+    this.drawing = false;
     operationPolygonSource?.clear();
   }
 
-  private joinDrawnPolygon(joiningPolygon: Polygon): void {
+  private async joinDrawnPolygon(joiningPolygon: Polygon): Promise<void> {
     const feature = this.context.findPolygonToOperate(joiningPolygon);
     const geometry = feature?.getGeometry();
 
@@ -75,6 +90,7 @@ export class PolygonJoinedByPolygonToolService implements MapTool {
       return;
     }
 
+    const { default: union } = await import('@turf/union');
     const result = union({
       type: 'FeatureCollection',
       features: [targetFeature, joiningFeature],

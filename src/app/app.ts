@@ -67,6 +67,12 @@ export class App {
     this.sidePanelOpen.update((open) => !open);
   }
 
+  closeSidePanelOnMobile(): void {
+    if (window.matchMedia('(max-width: 880px)').matches) {
+      this.sidePanelOpen.set(false);
+    }
+  }
+
   openStateInformation(state: StateSummary): void {
     this.closeComparisonError();
     this.stateInformation.set(state);

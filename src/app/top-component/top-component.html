@@ -1,6 +1,6 @@
 <div class="search-box">
   <div class="search-control">
-    <app-side-panel-toggle [active]="sidePanelOpen" (toggled)="sidePanelToggle.emit()" />
+    <app-side-panel-toggle [active]="sidePanelOpen" (toggled)="onSidePanelToggle()" />
     <app-search
       [searchTerm]="searchTerm()"
       (searchFocused)="openSearch()"
@@ -8,14 +8,17 @@
     />
   </div>
 
-  @if (searchOpen() && searchResults().length) {
-    <div class="search-results">
-      @for (state of searchResults(); track state.code) {
-        <button type="button" (mousedown)="selectFromSearch(state)">
-          <span>{{ state.name }}</span>
-          <small>{{ state.code }}</small>
-        </button>
-      }
-    </div>
-  }
+  <div
+    class="search-results"
+    [class.open]="searchOpen() && searchResults().length > 0"
+    [attr.aria-hidden]="searchOpen() && searchResults().length > 0 ? null : 'true'"
+    [attr.inert]="searchOpen() && searchResults().length > 0 ? null : ''"
+  >
+    @for (state of searchResults(); track state.code) {
+      <button type="button" (mousedown)="selectFromSearch(state)">
+        <span>{{ state.name }}</span>
+        <small>{{ state.code }}</small>
+      </button>
+    }
+  </div>
 </div>

@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  HostListener,
   OnDestroy,
   Output,
   ViewChild,
@@ -87,6 +88,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
 
   @Output() readonly comparisonErrorRequested =
   new EventEmitter<HTMLElement>();
+  @Output() readonly toolSelected = new EventEmitter<void>();
 
   @ViewChild('mapContainer', { static: true })
   private readonly mapContainer!: ElementRef<HTMLDivElement>;
@@ -209,6 +211,25 @@ export class AppMap implements AfterViewInit, OnDestroy {
     this.dragGeoJsonActive.set(false);
     this.geoJsonDropAvailable.set(tool === 'insert-geojson' && previousTool !== 'insert-geojson');
     this.mapTools.activate(tool, previousTool);
+
+    if (tool && CLICK_BLOCKING_TOOLS.has(tool)) {
+      this.tooltip.set(HIDDEN_TOOLTIP);
+      this.mapContainer.nativeElement.style.cursor = '';
+    }
+
+    if (tool !== null) {
+      this.toolSelected.emit();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  cancelDrawingOnEscape(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !this.mapTools.cancelActiveDrawing()) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   onMapDragOver(event: DragEvent): void {
@@ -307,22 +328,28 @@ export class AppMap implements AfterViewInit, OnDestroy {
     this.applyLayerVisibility();
 
     this.map.on('pointermove', (event) => {
+      const activeTool = this.activeTool();
+
+      if (activeTool && CLICK_BLOCKING_TOOLS.has(activeTool)) {
+        return;
+      }
+
       const target = this.map?.getTargetElement();
       if (!target) {
         return;
       }
 
-      const drawnPolygon = this.map?.forEachFeatureAtPixel(event.pixel, (candidate) => candidate, {
-        layerFilter: (layer) => layer === drawLayer,
-      });
       const feature = this.map?.forEachFeatureAtPixel(event.pixel, (candidate) => candidate, {
-        layerFilter: (layer) => layer === statesLayer,
+        layerFilter: (layer) => layer === drawLayer || layer === statesLayer,
       });
-      const isState = feature instanceof Feature;
-      const isDrawnPolygon = drawnPolygon instanceof Feature;
-      target.style.cursor = isState || isDrawnPolygon ? 'pointer' : '';
+      const isFeature = feature instanceof Feature;
+      const cursor = isFeature ? 'pointer' : '';
 
-      if (isState) {
+      if (target.style.cursor !== cursor) {
+        target.style.cursor = cursor;
+      }
+
+      if (isFeature && feature.get('stateSummary')) {
         const state = (feature as Feature<Geometry>).get('stateSummary') as
           StateSummary | undefined;
         this.tooltip.set({

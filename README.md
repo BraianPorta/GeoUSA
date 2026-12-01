@@ -36,6 +36,10 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Map data
+
+The GeoJSON served from `data/us-states.geojson` is minified and rounded to five decimal places to reduce download and parsing costs. The original dataset is retained in `EJERCICIO 1/us-states.geojson`.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

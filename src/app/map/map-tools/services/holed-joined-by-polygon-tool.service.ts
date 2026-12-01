@@ -1,6 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import difference from '@turf/difference';
-import union from '@turf/union';
 import type {
   Feature as TurfFeature,
   FeatureCollection as TurfFeatureCollection,
@@ -19,6 +17,7 @@ import type { MapTool } from './map-tools.service';
 export class HoledJoinedByPolygonToolService implements MapTool {
   private readonly context = inject(MapToolContextService);
   private interaction?: Draw;
+  private drawing = false;
 
   enable(): void {
     const map = this.context.map;
@@ -34,20 +33,34 @@ export class HoledJoinedByPolygonToolService implements MapTool {
     });
 
     this.interaction.on('drawstart', () => {
+      this.drawing = true;
       operationPolygonSource.clear();
     });
 
     this.interaction.on('drawend', (event) => {
+      this.drawing = false;
       const geometry = event.feature.getGeometry();
 
       if (geometry instanceof Polygon) {
-        this.createHoledJoinedPolygon(geometry);
+        void this.createHoledJoinedPolygon(geometry).catch((error: unknown) => {
+          console.error('Could not create the joined polygon with a hole.', error);
+        });
       }
 
       queueMicrotask(() => operationPolygonSource.clear());
     });
 
     map.addInteraction(this.interaction);
+  }
+
+  cancelDrawing(): boolean {
+    if (!this.drawing || !this.interaction) {
+      return false;
+    }
+
+    this.interaction.abortDrawing();
+    this.drawing = false;
+    return true;
   }
 
   disable(): void {
@@ -59,10 +72,11 @@ export class HoledJoinedByPolygonToolService implements MapTool {
     }
 
     this.interaction = undefined;
+    this.drawing = false;
     operationPolygonSource?.clear();
   }
 
-  private createHoledJoinedPolygon(joiningPolygon: Polygon): void {
+  private async createHoledJoinedPolygon(joiningPolygon: Polygon): Promise<void> {
     const feature = this.context.findPolygonToOperate(joiningPolygon);
     const geometry = feature?.getGeometry();
 
@@ -77,6 +91,7 @@ export class HoledJoinedByPolygonToolService implements MapTool {
       return;
     }
 
+    const { default: difference } = await import('@turf/difference');
     const targetWithoutJoiningPolygon = difference({
       type: 'FeatureCollection',
       features: [targetFeature, joiningFeature],
@@ -98,10 +113,7 @@ export class HoledJoinedByPolygonToolService implements MapTool {
     const result =
       pieces.length === 1
         ? pieces[0]
-        : union({
-            type: 'FeatureCollection',
-            features: pieces,
-          } satisfies TurfFeatureCollection<TurfPolygon | TurfMultiPolygon>);
+        : await this.unionPieces(pieces);
 
     if (!result) {
       return;
@@ -112,5 +124,15 @@ export class HoledJoinedByPolygonToolService implements MapTool {
     this.context.drawSource?.removeFeature(feature);
     this.context.drawSource?.addFeatures(holedJoinedFeatures);
     this.context.selectDrawnPolygon(holedJoinedFeatures[0] ?? null);
+  }
+
+  private async unionPieces(
+    pieces: TurfFeature<TurfPolygon | TurfMultiPolygon>[],
+  ): Promise<TurfFeature<TurfPolygon | TurfMultiPolygon> | null> {
+    const { default: union } = await import('@turf/union');
+    return union({
+      type: 'FeatureCollection',
+      features: pieces,
+    } satisfies TurfFeatureCollection<TurfPolygon | TurfMultiPolygon>);
   }
 }

@@ -26,14 +26,41 @@
 }
 
 .search-results {
-  margin-top: 6px;
+  max-height: 0;
+  margin-top: 0;
   overflow: hidden;
-  border: 1px solid var(--glass-border);
+  border: 0 solid var(--glass-border);
   border-radius: var(--radius-sm);
   background: linear-gradient(145deg, rgb(255 255 255 / 62%), rgb(238 247 252 / 34%));
   box-shadow: var(--shadow-popover);
   -webkit-backdrop-filter: blur(30px) saturate(1.32);
   backdrop-filter: blur(30px) saturate(1.32);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition:
+    max-height 220ms ease,
+    margin-top 220ms ease,
+    opacity 160ms ease,
+    transform 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+.search-results.open {
+  max-height: 360px;
+  margin-top: 6px;
+  border-width: 1px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  visibility: visible;
+  transition:
+    max-height 220ms ease,
+    margin-top 220ms ease,
+    opacity 160ms ease,
+    transform 220ms ease,
+    visibility 0s;
 }
 
 .search-results button {

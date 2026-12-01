@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import difference from '@turf/difference';
 import type {
   Feature as TurfFeature,
   FeatureCollection as TurfFeatureCollection,
@@ -18,6 +17,7 @@ import type { MapTool } from './map-tools.service';
 export class PolygonCutByPolygonToolService implements MapTool {
   private readonly context = inject(MapToolContextService);
   private interaction?: Draw;
+  private drawing = false;
 
   enable(): void {
     const map = this.context.map;
@@ -33,20 +33,34 @@ export class PolygonCutByPolygonToolService implements MapTool {
     });
 
     this.interaction.on('drawstart', () => {
+      this.drawing = true;
       operationPolygonSource.clear();
     });
 
     this.interaction.on('drawend', (event) => {
+      this.drawing = false;
       const geometry = event.feature.getGeometry();
 
       if (geometry instanceof Polygon) {
-        this.cutDrawnPolygon(geometry);
+        void this.cutDrawnPolygon(geometry).catch((error: unknown) => {
+          console.error('Could not cut the polygon.', error);
+        });
       }
 
       queueMicrotask(() => operationPolygonSource.clear());
     });
 
     map.addInteraction(this.interaction);
+  }
+
+  cancelDrawing(): boolean {
+    if (!this.drawing || !this.interaction) {
+      return false;
+    }
+
+    this.interaction.abortDrawing();
+    this.drawing = false;
+    return true;
   }
 
   disable(): void {
@@ -58,10 +72,11 @@ export class PolygonCutByPolygonToolService implements MapTool {
     }
 
     this.interaction = undefined;
+    this.drawing = false;
     operationPolygonSource?.clear();
   }
 
-  private cutDrawnPolygon(cutter: Polygon): void {
+  private async cutDrawnPolygon(cutter: Polygon): Promise<void> {
     const feature = this.context.findPolygonToOperate(cutter);
     const geometry = feature?.getGeometry();
 
@@ -76,6 +91,7 @@ export class PolygonCutByPolygonToolService implements MapTool {
       return;
     }
 
+    const { default: difference } = await import('@turf/difference');
     const result = difference({
       type: 'FeatureCollection',
       features: [targetFeature, cutterFeature],

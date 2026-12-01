@@ -30,6 +30,7 @@ export class PolygonCutByLineToolService implements MapTool {
   private readonly context = inject(MapToolContextService);
 
   private interaction?: Draw;
+  private drawing = false;
 
   enable(): void {
     if (this.interaction) {
@@ -49,9 +50,13 @@ export class PolygonCutByLineToolService implements MapTool {
       maxPoints: 2,
     });
 
-    interaction.on('drawstart', () => cutLineSource.clear());
+    interaction.on('drawstart', () => {
+      this.drawing = true;
+      cutLineSource.clear();
+    });
 
     interaction.on('drawend', ({ feature }) => {
+      this.drawing = false;
       const geometry = feature.getGeometry();
 
       if (geometry instanceof LineString) {
@@ -65,12 +70,23 @@ export class PolygonCutByLineToolService implements MapTool {
     map.addInteraction(interaction);
   }
 
+  cancelDrawing(): boolean {
+    if (!this.drawing || !this.interaction) {
+      return false;
+    }
+
+    this.interaction.abortDrawing();
+    this.drawing = false;
+    return true;
+  }
+
   disable(): void {
     if (this.interaction) {
       this.context.map?.removeInteraction(this.interaction);
       this.interaction = undefined;
     }
 
+    this.drawing = false;
     this.context.cutLineSource?.clear();
   }
 

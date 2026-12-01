@@ -3,17 +3,20 @@
   [class.panel-collapsed]="!sidePanelOpen()"
 >
   <section class="panel-shell">
-    <app-side-panel
-      (stateInformationOpened)="openStateInformation($event)"
-      (statesComparisonOpened)="openStatesComparison()"
-      (comparisonErrorRequested)="showComparisonErrorNear($event)"
-    />
+    @defer (when sidePanelOpen()) {
+      <app-side-panel
+        (stateInformationOpened)="openStateInformation($event)"
+        (statesComparisonOpened)="openStatesComparison()"
+        (comparisonErrorRequested)="showComparisonErrorNear($event)"
+      />
+    }
   </section>
 
   <section class="map-area">
     <app-top-component
       [sidePanelOpen]="sidePanelOpen()"
       (sidePanelToggle)="toggleSidePanel()"
+      (searchStarted)="closeSidePanelOnMobile()"
     />
 
     <app-credits />
@@ -21,23 +24,30 @@
     <app-map
       (statesComparisonOpened)="openStatesComparison()"
       (comparisonErrorRequested)="showComparisonErrorNear($event)"
+      (toolSelected)="closeSidePanelOnMobile()"
     />
   </section>
 
-  @if (comparisonErrorPosition(); as position) {
-    <app-comparison-error
-      [position]="position"
-      (closed)="closeComparisonError()"
+  @defer (when comparisonErrorPosition()) {
+    @if (comparisonErrorPosition(); as position) {
+      <app-comparison-error
+        [position]="position"
+        (closed)="closeComparisonError()"
+      />
+    }
+  }
+
+  @defer (when statesComparisonOpen()) {
+    <app-states-comparison
+      [open]="statesComparisonOpen()"
+      (closed)="closeStatesComparison()"
     />
   }
 
-  <app-states-comparison
-    [open]="statesComparisonOpen()"
-    (closed)="closeStatesComparison()"
-  />
-
-  <app-state-information
-    [state]="stateInformation()"
-    (closed)="closeStateInformation()"
-  />
+  @defer (when stateInformation()) {
+    <app-state-information
+      [state]="stateInformation()"
+      (closed)="closeStateInformation()"
+    />
+  }
 </main>

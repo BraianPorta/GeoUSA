@@ -29,6 +29,7 @@ export class TopComponent {
 
   @Input() sidePanelOpen = true;
   @Output() sidePanelToggle = new EventEmitter<void>();
+  @Output() searchStarted = new EventEmitter<void>();
 
   readonly searchTerm = signal('');
   readonly searchOpen = signal(false);
@@ -52,11 +53,18 @@ export class TopComponent {
 
   openSearch(): void {
     this.searchOpen.set(true);
+    this.searchStarted.emit();
+  }
+
+  onSidePanelToggle(): void {
+    this.searchOpen.set(false);
+    this.sidePanelToggle.emit();
   }
 
   selectFromSearch(state: StateSummary): void {
     this.searchTerm.set(state.name);
     this.searchOpen.set(false);
+    this.searchStarted.emit();
     this.stateSelectionStore.activateState(state);
   }
 

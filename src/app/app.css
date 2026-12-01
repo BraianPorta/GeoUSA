@@ -85,6 +85,14 @@ app-map {
     --side-panel-width: min(320px, 82vw);
   }
 
+  app-credits {
+    display: none;
+  }
+
+  app-top-component {
+    width: 340px;
+  }
+
   .map-area {
     height: 100dvh;
   }

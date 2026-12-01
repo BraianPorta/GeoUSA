@@ -11,6 +11,7 @@ import type { MapTool } from './map-tools.service';
 export class DrawPolygonToolService implements MapTool {
   private readonly context = inject(MapToolContextService);
   private interaction?: Draw;
+  private drawing = false;
 
   enable(): void {
     const map = this.context.map;
@@ -26,10 +27,12 @@ export class DrawPolygonToolService implements MapTool {
     });
 
     this.interaction.on('drawstart', () => {
+      this.drawing = true;
       this.context.selectDrawnPolygon(null);
     });
 
     this.interaction.on('drawend', (event) => {
+      this.drawing = false;
       const feature = event.feature as Feature<Geometry>;
       const geometry = feature.getGeometry();
 
@@ -44,6 +47,16 @@ export class DrawPolygonToolService implements MapTool {
     map.addInteraction(this.interaction);
   }
 
+  cancelDrawing(): boolean {
+    if (!this.drawing || !this.interaction) {
+      return false;
+    }
+
+    this.interaction.abortDrawing();
+    this.drawing = false;
+    return true;
+  }
+
   disable(): void {
     const map = this.context.map;
 
@@ -52,5 +65,6 @@ export class DrawPolygonToolService implements MapTool {
     }
 
     this.interaction = undefined;
+    this.drawing = false;
   }
 }
