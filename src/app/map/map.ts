@@ -17,6 +17,7 @@ import OlMap from 'ol/Map';
 import View from 'ol/View';
 import GeoJSON from 'ol/format/GeoJSON';
 import Geometry from 'ol/geom/Geometry';
+import { defaults as defaultInteractions } from 'ol/interaction/defaults';
 import TileLayer from 'ol/layer/Tile';
 import VectorLayer from 'ol/layer/Vector';
 import VectorImageLayer from 'ol/layer/VectorImage';
@@ -304,6 +305,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
     this.map = new OlMap({
       target: this.mapContainer.nativeElement,
       controls: defaultControls({ zoom: false }),
+      interactions: defaultInteractions({ doubleClickZoom: false }),
       layers: [
         new TileLayer({
           source: new OSM({
@@ -380,7 +382,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
       }
     });
 
-    this.map.on('singleclick', (event) => {
+    this.map.on('click', (event) => {
       const activeTool = this.activeTool();
 
       if (activeTool && CLICK_BLOCKING_TOOLS.has(activeTool)) {
