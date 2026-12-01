@@ -1,7 +1,7 @@
 .app-shell {
   --side-panel-width: clamp(300px, 30vw, 460px);
   --floating-left: calc(var(--side-panel-width) + 14px);
-  --panel-motion: 430ms cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-motion: 520ms cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   height: 100dvh;
   min-width: 0;
@@ -37,7 +37,7 @@
 }
 
 .app-shell.panel-collapsed .panel-shell {
-  opacity: 0.96;
+  opacity: 0;
   transform: translateX(calc(-1 * var(--side-panel-width) - 16px));
   pointer-events: none;
 }

@@ -8,7 +8,6 @@ import {
   OnDestroy,
   Output,
   ViewChild,
-  computed,
   effect,
   inject,
   signal,
@@ -20,6 +19,7 @@ import GeoJSON from 'ol/format/GeoJSON';
 import Geometry from 'ol/geom/Geometry';
 import TileLayer from 'ol/layer/Tile';
 import VectorLayer from 'ol/layer/Vector';
+import VectorImageLayer from 'ol/layer/VectorImage';
 import { fromLonLat, transformExtent } from 'ol/proj';
 import OSM from 'ol/source/OSM';
 import VectorSource from 'ol/source/Vector';
@@ -110,10 +110,6 @@ export class AppMap implements AfterViewInit, OnDestroy {
   readonly polygonToolsVisible = signal(false);
   readonly tooltip = signal<TooltipState>(HIDDEN_TOOLTIP);
 
-  private readonly selectedCodeSet = computed(
-    () => new Set(this.selectedCodes()),
-  );
-
   readonly legendItems: LegendItem[] = [
     { label: '< 200,000 cases', color: '#19d957', min: 0, max: 200_000 },
     { label: '200,000 - 400,000 cases', color: '#ffd329', min: 200_000, max: 400_000 },
@@ -132,11 +128,19 @@ export class AppMap implements AfterViewInit, OnDestroy {
   private readonly operationPolygonSource = new VectorSource<Feature<Geometry>>({
     wrapX: false,
   });
+  private readonly selectedStatesSource = new VectorSource<Feature<Geometry>>({
+    wrapX: false,
+  });
   private readonly geoJsonFormat = new GeoJSON();
   private readonly stateStyleCache = new Map<string, Style>();
+  private readonly stateFeaturesByCode = new Map<string, Feature<Geometry>>();
   private readonly stateStroke = new Stroke({
     color: '#ffffff',
     width: 1,
+  });
+  private readonly selectedStateStyle = new Style({
+    fill: new Fill({ color: SELECTED_STATE_COLOR }),
+    stroke: this.stateStroke,
   });
   private readonly missingDataStyle = new Style({
     fill: new Fill({ color: '#d8dde6' }),
@@ -173,14 +177,14 @@ export class AppMap implements AfterViewInit, OnDestroy {
   });
 
   private map?: OlMap;
-  private statesLayer?: VectorLayer<VectorSource<Feature<Geometry>>>;
+  private statesLayer?: VectorImageLayer<VectorSource<Feature<Geometry>>>;
+  private selectedStatesLayer?: VectorLayer<VectorSource<Feature<Geometry>>>;
   private drawLayer?: VectorLayer<VectorSource<Feature<Geometry>>>;
   private hideTooltipHandler?: () => void;
 
   constructor() {
     effect(() => {
-      this.selectedCodeSet();
-      this.statesSource.changed();
+      this.updateSelectedStates(this.selectedCodes());
     });
     effect(() => {
       this.mapLayers.layerVisibility();
@@ -269,16 +273,22 @@ export class AppMap implements AfterViewInit, OnDestroy {
   }
 
   private createMap(): void {
-    const statesLayer = new VectorLayer({
+    const statesLayer = new VectorImageLayer({
       source: this.statesSource,
       style: (feature) => this.getStateStyle(feature as Feature<Geometry>),
+      imageRatio: 1.25,
     });
 
     const drawLayer = new VectorLayer({
       source: this.drawSource,
       style: (feature) => this.getDrawnPolygonStyle(feature as Feature<Geometry>),
     });
+    const selectedStatesLayer = new VectorLayer({
+      source: this.selectedStatesSource,
+      style: this.selectedStateStyle,
+    });
     this.statesLayer = statesLayer;
+    this.selectedStatesLayer = selectedStatesLayer;
     this.drawLayer = drawLayer;
 
     const cutLineLayer = new VectorLayer({
@@ -301,6 +311,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
           }),
         }),
         statesLayer,
+        selectedStatesLayer,
         drawLayer,
         cutLineLayer,
         operationPolygonLayer,
@@ -336,6 +347,12 @@ export class AppMap implements AfterViewInit, OnDestroy {
 
       const target = this.map?.getTargetElement();
       if (!target) {
+        return;
+      }
+
+      if (event.dragging) {
+        target.style.cursor = '';
+        this.tooltip.set(HIDDEN_TOOLTIP);
         return;
       }
 
@@ -394,7 +411,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
         return;
       }
 
-      this.toolContext.selectDrawnPolygon(null);
+      this.toolContext.deselectDrawnPolygon();
     });
 
     this.hideTooltipHandler = () => {
@@ -410,6 +427,17 @@ export class AppMap implements AfterViewInit, OnDestroy {
 
       this.statesSource.clear();
       this.statesSource.addFeatures(stateFeatures);
+      this.stateFeaturesByCode.clear();
+
+      for (const feature of stateFeatures) {
+        const summary = feature.get('stateSummary') as StateSummary | undefined;
+
+        if (summary) {
+          this.stateFeaturesByCode.set(summary.code, feature);
+        }
+      }
+
+      this.updateSelectedStates(this.selectedCodes());
 
       const view = this.map?.getView();
 
@@ -428,7 +456,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
     const summary = feature.get('stateSummary') as StateSummary | undefined;
 
     if (summary) {
-      this.stateSelectionStore.activateState(summary);
+      this.stateSelectionStore.toggleState(summary);
     }
   }
 
@@ -439,9 +467,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
       return this.missingDataStyle;
     }
 
-    const color = this.selectedCodeSet().has(summary.code)
-      ? SELECTED_STATE_COLOR
-      : this.getColorForCases(summary.cases);
+    const color = this.getColorForCases(summary.cases);
 
     const cachedStyle = this.stateStyleCache.get(color);
 
@@ -457,6 +483,27 @@ export class AppMap implements AfterViewInit, OnDestroy {
     this.stateStyleCache.set(color, style);
 
     return style;
+  }
+
+  private updateSelectedStates(codes: readonly string[]): void {
+    const selectedFeatures: Feature<Geometry>[] = [];
+
+    for (const code of codes) {
+      const stateFeature = this.stateFeaturesByCode.get(code);
+      const geometry = stateFeature?.getGeometry();
+      const summary = stateFeature?.get('stateSummary') as StateSummary | undefined;
+
+      if (!stateFeature || !geometry || !summary?.hasCovidData) {
+        continue;
+      }
+
+      const selectedFeature = new Feature<Geometry>(geometry);
+      selectedFeature.set('stateSummary', summary);
+      selectedFeatures.push(selectedFeature);
+    }
+
+    this.selectedStatesSource.clear(true);
+    this.selectedStatesSource.addFeatures(selectedFeatures);
   }
 
   private getDrawnPolygonStyle(feature: Feature<Geometry>): Style {
@@ -476,6 +523,7 @@ export class AppMap implements AfterViewInit, OnDestroy {
     const visibility = this.mapLayers.layerVisibility();
 
     this.statesLayer?.setVisible(visibility['states']);
+    this.selectedStatesLayer?.setVisible(visibility['states']);
     this.drawLayer?.setVisible(visibility['draw']);
     this.toolContext.applyImportedLayerVisibility(visibility);
   }

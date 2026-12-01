@@ -22,6 +22,7 @@
     >
       <section
         class="panel-view-slide"
+        [class.active]="panelView() === 'states'"
         aria-label="States table"
       >
         <app-states
@@ -33,6 +34,7 @@
 
       <section
         class="panel-view-slide"
+        [class.active]="panelView() === 'area'"
         aria-label="Geometry area"
       >
         <app-area />
@@ -40,6 +42,7 @@
 
       <section
         class="panel-view-slide"
+        [class.active]="panelView() === 'layers'"
         aria-label="Map layers"
       >
         <app-layers />

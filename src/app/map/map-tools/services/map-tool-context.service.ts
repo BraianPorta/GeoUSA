@@ -97,6 +97,17 @@ export class MapToolContextService {
     this.drawSource?.changed();
   }
 
+  deselectDrawnPolygon(): void {
+    if (!this.selectedPolygonFeature) {
+      return;
+    }
+
+    this.selectedPolygonFeature = null;
+    this.config?.polygonToolsVisible.set(false);
+    this.mapSelection.setSelectedGeometryArea(null);
+    this.drawSource?.changed();
+  }
+
   focusDrawnPolygon(feature: Feature<Geometry>): void {
     const geometry = feature.getGeometry();
     const map = this.map;
@@ -133,7 +144,6 @@ export class MapToolContextService {
     this.mapSelection.setSelectedGeometryArea(this.getPolygonArea(geometry));
     this.markStatesTouchedByPolygon(geometry);
     this.drawSource?.changed();
-    this.statesSource?.changed();
   }
 
   clearSelectedPolygon(): void {
@@ -142,7 +152,6 @@ export class MapToolContextService {
     }
 
     this.selectDrawnPolygon(null);
-    this.statesSource?.changed();
   }
 
   registerImportedLayer(
@@ -304,6 +313,5 @@ export class MapToolContextService {
 
   private replaceSelectedCodes(codes: string[]): void {
     this.stateSelectionStore.replaceSelectedCodes(codes);
-    this.statesSource?.changed();
   }
 }

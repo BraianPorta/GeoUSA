@@ -50,6 +50,16 @@ export class StateSelectionStore {
     this.activeCodeSource.set(state.code);
   }
 
+  toggleState(state: StateSummary): void {
+    if (this.selectedCodesSource().includes(state.code)) {
+      this.unselectCode(state.code);
+      return;
+    }
+
+    this.selectCode(state.code);
+    this.activeCodeSource.set(state.code);
+  }
+
   onSelectionChange(change: StateSelectionChange): void {
     if (change.checked) {
       this.selectCode(change.code);
