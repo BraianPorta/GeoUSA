@@ -111,10 +111,3 @@
     font-size: 0.74rem;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .panel-view-track,
-  .panel-view-slide {
-    transition: none;
-  }
-}

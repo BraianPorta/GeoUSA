@@ -91,9 +91,3 @@ app-map {
     height: 100dvh;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .app-shell {
-    --panel-motion: 0ms;
-  }
-}
